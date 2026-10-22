@@ -4,12 +4,13 @@
   "description": "Cards Premier League Native Android App",
   "main": "index.html",
   "scripts": {
-    "prepare-www": "mkdir -p www && cp index.html style.css app.js manifest.json www/ && ([ -d images ] && cp -r images www/ || true) && ([ -d audio ] && cp -r audio www/ || true)"
+    "prepare-www": "mkdir -p www && cp index.html style.css app.js manifest.json www/ && (cp *.png *.ico *.jpg *.webp www/ 2>/dev/null || true) && ([ -d images ] && cp -r images www/ || true) && ([ -d audio ] && cp -r audio www/ || true)"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",
     "@capacitor/cli": "^6.0.0",
     "@capacitor/core": "^6.0.0",
-    "@capacitor/local-notifications": "^6.0.0"
+    "@capacitor/local-notifications": "^6.0.0",
+    "sharp": "^0.33.5"
   }
 }
