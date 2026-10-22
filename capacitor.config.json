@@ -1,0 +1,19 @@
+{
+  "appId": "com.shaurya.cplhub",
+  "appName": "CPL Hub",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#050505",
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_launcher",
+      "iconColor": "#D4AF37",
+      "sound": "notif_default.mp3"
+    }
+  }
+}
