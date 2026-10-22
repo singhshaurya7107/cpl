@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: 🔧 Install Capacitor & Notification Plugins
+      - name: 🔧 Install Capacitor & Dependencies
         run: |
           npm install
           npm run prepare-www
@@ -33,6 +33,72 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: 🎨 Inject Root Icon into Native Android Launcher
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          const sharp = require("sharp");
+
+          (async () => {
+            const preferred = ["icon-512.png", "icon.png", "logo.png", "icon-192.png"];
+            let iconPath = preferred.find(f => fs.existsSync(f));
+
+            if (!iconPath) {
+              const rootPngs = fs.readdirSync(".").filter(f => /\.(png|jpg|jpeg|webp)$/i.test(f));
+              if (rootPngs.length > 0) iconPath = rootPngs[0];
+            }
+            if (!iconPath && fs.existsSync("images")) {
+              const imgFiles = fs.readdirSync("images").filter(f => /\.(png|jpg|jpeg|webp)$/i.test(f));
+              if (imgFiles.length > 0) iconPath = path.join("images", imgFiles[0]);
+            }
+
+            if (!iconPath) {
+              console.log("⚠️ No icon found in root or images/ folder.");
+              process.exit(0);
+            }
+            console.log("✅ Using root icon for Android APK:", iconPath);
+
+            const mipmaps = [
+              { dir: "mipmap-mdpi", size: 48, fg: 108 },
+              { dir: "mipmap-hdpi", size: 72, fg: 162 },
+              { dir: "mipmap-xhdpi", size: 96, fg: 216 },
+              { dir: "mipmap-xxhdpi", size: 144, fg: 324 },
+              { dir: "mipmap-xxxhdpi", size: 192, fg: 432 }
+            ];
+
+            const resBase = "android/app/src/main/res";
+            for (const m of mipmaps) {
+              const targetDir = path.join(resBase, m.dir);
+              fs.mkdirSync(targetDir, { recursive: true });
+
+              await sharp(iconPath)
+                .resize(m.size, m.size, { fit: "cover" })
+                .png()
+                .toFile(path.join(targetDir, "ic_launcher.png"));
+
+              await sharp(iconPath)
+                .resize(m.size, m.size, { fit: "cover" })
+                .png()
+                .toFile(path.join(targetDir, "ic_launcher_round.png"));
+
+              const innerSize = Math.round(m.fg * 0.68);
+              const pad = Math.floor((m.fg - innerSize) / 2);
+              const rem = m.fg - innerSize - pad;
+              await sharp(iconPath)
+                .resize(innerSize, innerSize, { fit: "contain", background: { r: 5, g: 5, b: 5, alpha: 0 } })
+                .extend({ top: pad, bottom: rem, left: pad, right: rem, background: { r: 5, g: 5, b: 5, alpha: 0 } })
+                .png()
+                .toFile(path.join(targetDir, "ic_launcher_foreground.png"));
+            }
+
+            const bgXmlPath = path.join(resBase, "values", "ic_launcher_background.xml");
+            const bgXml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <color name=\"ic_launcher_background\">#050505</color>\n</resources>\n";
+            fs.writeFileSync(bgXmlPath, bgXml);
+            console.log("✅ All Android mipmap launcher icons updated!");
+          })();
+          '
 
       - name: 🔊 Copy Custom Notification Sounds to Android res/raw
         run: |
