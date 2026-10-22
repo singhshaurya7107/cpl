@@ -1,0 +1,62 @@
+name: Build CPL Native Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: ☕ Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: 📦 Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 🔧 Install Capacitor & Notification Plugins
+        run: |
+          npm install
+          npm run prepare-www
+
+      - name: 🤖 Initialize Capacitor Android Platform
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: 🔊 Copy Custom Notification Sounds to Android res/raw
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          if [ -f "audio/notif-default.mp3" ]; then
+            cp audio/notif-default.mp3 android/app/src/main/res/raw/notif_default.mp3
+          fi
+          if [ -f "audio/notif-winner.mp3" ]; then
+            cp audio/notif-winner.mp3 android/app/src/main/res/raw/notif_winner.mp3
+          fi
+
+      - name: 🔔 Inject Android 13+ Notification & Vibration Permissions
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<manifest[^>]*>/&\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.VIBRATE" \/>/' "$MANIFEST"
+
+      - name: 🏗️ Build Native Debug APK with Gradle
+        working-directory: ./android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: 📤 Upload Compiled APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CPL-Hub-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
