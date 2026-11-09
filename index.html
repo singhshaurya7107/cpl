@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#050505">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Cards Premier League - Offline Hub &amp; Online Trump Arena</title>
+    <link rel="manifest" href="manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="four-color-deck">
+
+    <!-- 🪙 3D FALLING MULTI-COLOR CASINO POKER CHIPS AMBIENT BACKGROUND -->
+    <canvas id="bg-chips-canvas" aria-hidden="true"></canvas>
+
+    <!-- 🛡️ CLASH OF CLANS STYLE DROP-DOWN BATTLE NOTIFICATION BANNER -->
+    <div id="coc-alert-banner" class="coc-banner hidden-view" onclick="dismissCocBanner()">
+        <div class="coc-banner-inner">
+            <div id="coc-banner-icon" class="coc-banner-icon">⚔️</div>
+            <div id="coc-banner-text" class="coc-banner-text">
+                <div id="coc-banner-title" class="coc-banner-title">BATTLE ALERT</div>
+                <div id="coc-banner-body" class="coc-banner-body">Match update incoming...</div>
+            </div>
+            <span class="coc-banner-close">&times;</span>
+        </div>
+    </div>
+
+    <!-- 🥂 IN-PAGE CASINO TOAST NOTIFICATIONS -->
+    <div id="cpl-toast-container" class="cpl-toast-container" aria-live="polite"></div>
+
+    <!-- 🔊 MULTI-CHANNEL AUDIO ENGINE -->
+    <audio id="sfx-player-1" preload="auto"></audio>
+    <audio id="sfx-player-2" preload="auto"></audio>
+    <audio id="bgm-player" preload="auto"></audio>
+    <audio id="ambient-player" loop preload="auto"></audio>
+
+    <header>
+        <div class="header-card">
+            <div class="audio-controls-bar">
+                <div class="sound-toggle-btn" onclick="toggleAmbientSound()" id="ambient-btn" title="Toggle Casino Ambience">🎲</div>
+                <div class="sound-toggle-btn sound-on" onclick="toggleGlobalSound()" id="sound-btn" title="Mute / Unmute All Audio">🔊</div>
+            </div>
+
+            <div id="website-logo-container" style="text-align: center; margin-bottom: 12px;">
+                <img id="website-logo-img" src="images/main.png" alt="CPL Logo" referrerpolicy="no-referrer" style="max-height: 95px; border-radius: 12px; display: none; margin: 0 auto; box-shadow: 0 4px 20px rgba(212,175,55,0.3); border: 2px solid var(--accent);" onerror="this.style.display='none'">
+            </div>
+
+            <h1 class="royal-title">Cards Premier League</h1>
+            <p class="subtitle">The Ultimate Tactical Championship &amp; Live Trump Arena</p>
+
+            <!-- 🌐 TOP-LEVEL MODE SWITCHER: OFFLINE CPL TOURNAMENT vs ONLINE TRUMP TOURNAMENT -->
+            <div class="arena-mode-switcher">
+                <button class="mode-switch-btn active" id="mode-btn-offline" onclick="switchArenaMode('offline')">
+                    🏆 Offline CPL Tournament
+                </button>
+                <button class="mode-switch-btn" id="mode-btn-online" onclick="switchArenaMode('online')">
+                    🌐 Online Trump Tournament
+                </button>
+            </div>
+        </div>
+
+        <!-- OFFLINE CPL NAVIGATION (HIDDEN WHEN IN ONLINE MODE) -->
+        <nav class="top-nav" id="offline-top-nav">
+            <button class="nav-btn active" id="btn-live" onclick="switchMainView('live')">♠ Live League</button>
+            <button class="nav-btn" id="btn-champs" onclick="switchMainView('champions')">♥ Archives</button>
+            <button class="nav-btn" id="btn-records" onclick="switchMainView('records')">♣ All-Time Stats</button>
+            <button class="nav-btn" id="btn-rules" onclick="openRulebookModal()">♦ Official Rules</button>
+        </nav>
+
+        <!-- ONLINE TRUMP NAVIGATION (VISIBLE ONLY WHEN IN ONLINE MODE) -->
+        <nav class="top-nav hidden-view" id="online-top-nav">
+            <button class="nav-btn active" id="btn-online-nav-play" onclick="switchOnlineSubTab('play')">🃏 Play Online Trump</button>
+            <button class="nav-btn" id="btn-online-nav-stats" onclick="switchOnlineSubTab('stats')">📊 My Career Stats &amp; Leaderboard</button>
+            <button class="nav-btn" id="btn-online-nav-id" onclick="openOnlineProfileModal()">🆔 Login / Create ID</button>
+            <button class="nav-btn" id="btn-online-nav-rules" onclick="openOnlineRulesModal()">📜 Trump Rules</button>
+        </nav>
+    </header>
+
+    <!-- =========================================================================
+         SECTION 1: OFFLINE CPL TOURNAMENT HUB (100% PRESERVED, HIDDEN IN ONLINE MODE)
+    ========================================================================== -->
+    <div id="section-offline-cpl" class="main-container">
+        <!-- VIEW 1: LIVE LEAGUE STATUS -->
+        <div id="view-live" class="view-section active-view">
+            <div id="inactive-league-banner" class="card-panel text-center" style="padding: 60px 20px;">
+                <div class="floating-deck-icon">🎴</div>
+                <h2 class="royal-title" style="color:var(--text-main); font-size: 2rem;">No Active Tournament</h2>
+                <p style="color: var(--text-gray); margin-top: 12px; font-weight: 500;">The table is quiet. Waiting for the Dealer to deal the next season.</p>
+                <button class="btn-primary" style="width: auto; margin-top: 25px; padding: 14px 34px;" onclick="switchMainView('champions')">Explore Past Champions</button>
+            </div>
+
+            <div id="active-league-grid" class="grid-layout hidden-view">
+                <div class="left-col">
+                    <section class="card-panel" id="standings-panel">
+                        <div class="panel-header-row">
+                            <h2 class="panel-title" style="border:none; margin:0; padding:0;">ROYAL STANDINGS</h2>
+                            <span id="active-format-tag" class="format-badge">LEAGUE</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th class="team-col">Franchise</th>
+                                        <th>Form</th>
+                                        <th>P</th>
+                                        <th>W</th>
+                                        <th>L</th>
+                                        <th>PTS</th>
+                                        <th>NHR</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="league-standings-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="card-panel" id="matrix-panel">
+                        <h2 class="panel-title">ADVANCED METRICS</h2>
+                        <div class="matrix-grid" id="team-matrix-container"></div>
+                    </section>
+                </div>
+
+                <div class="right-col">
+                    <section class="card-panel">
+                        <div class="panel-header-row">
+                            <h2 class="panel-title" style="border:none; margin:0; padding:0;">FIXTURE TIMELINE</h2>
+                            <span id="progress-tag" class="format-badge" style="background:var(--bg-body); color:var(--accent); border:1px solid var(--accent-dark);">0%</span>
+                        </div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="season-progress-fill"></div></div>
+                        <div class="timeline-container" id="timeline-container" style="margin-top: 20px;"></div>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: SEASON CHAMPIONS (3D FLIP ARCHIVE) -->
+        <div id="view-champions" class="view-section hidden-view">
+            <div class="grid-layout archive-grid">
+                <div class="card-panel" style="padding: 25px; z-index: 10;">
+                    <h2 class="panel-title" style="text-align: center;">ARCHIVES</h2>
+                    <div id="season-btn-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+
+                <!-- 3D FLIP CONTAINER -->
+                <div class="flip-card" id="archive-flip-card">
+                    <div class="flip-card-inner" id="archive-flip-inner">
+                        <!-- FRONT OF CARD (Podium & Celebration) -->
+                        <div class="flip-card-front text-center" id="flip-front-content">
+                            <div id="archive-fireworks" class="fx-canvas-layer hidden-view"></div>
+                            <h2 class="royal-title" id="default-hof-title" style="font-size: 2.2rem; margin-bottom: 10px; z-index: 5; position:relative;">HALL OF FAME</h2>
+                            <p id="default-hof-desc" style="color: var(--text-gray); margin-bottom: 30px; z-index: 5; position:relative;">Select a season from the left to inspect its full records.</p>
+                            <div id="detail-celebration-view" style="z-index: 5; position: relative; width: 100%;"></div>
+                        </div>
+
+                        <!-- BACK OF CARD (Stats & Match Journey) -->
+                        <div class="flip-card-back text-center" id="flip-back-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: ALL-TIME RECORDS -->
+        <div id="view-records" class="view-section hidden-view">
+            <section class="card-panel" style="max-width: 1100px; margin: 0 auto;">
+                <h2 class="panel-title text-center" style="font-size: 1.8rem; border:none;">ALL-TIME FRANCHISE LEGACY</h2>
+                <p class="text-center" style="color:var(--text-gray); font-weight:500; margin-bottom: 25px;">Cumulative performance across all completed CPL seasons.</p>
+                <div class="table-responsive">
+                    <table style="text-align: center;">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th class="team-col">Franchise</th>
+                                <th>Win %</th>
+                                <th>Played</th>
+                                <th>W</th>
+                                <th>L</th>
+                                <th>PTS</th>
+                                <th>Titles</th>
+                                <th>KOTs</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-time-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         SECTION 2: ONLINE 4-PLAYER TRUMP TOURNAMENT ARENA
+    ========================================================================== -->
+    <div id="section-online-trump" class="main-container hidden-view">
+
+        <!-- TOP PLAYER IDENTITY & QUICK ACTIONS BAR -->
+        <div class="online-identity-bar card-panel">
+            <div class="id-bar-left">
+                <div id="online-my-avatar-badge" class="online-avatar-badge">👑</div>
+                <div>
+                    <div class="id-bar-name-row">
+                        <span id="online-my-username" class="id-bar-username">Not Logged In</span>
+                        <span id="online-my-uid" class="id-bar-uid">CPL-XXXX</span>
+                    </div>
+                    <div id="online-my-stats-line" class="id-bar-stats">Create your Player ID or Login to start playing Online Trump</div>
+                </div>
+            </div>
+            <div class="id-bar-actions">
+                <button class="btn-sm-edit" onclick="openOnlineProfileModal()">🆔 Login / Edit ID</button>
+                <button class="btn-sm-edit" onclick="switchOnlineSubTab('stats')">📊 Player Stats</button>
+                <button class="btn-sm-edit" onclick="openOnlineRulesModal()">📜 Trump Rules</button>
+                <button id="btn-leave-room" class="btn-danger hidden-view" style="padding:8px 14px; font-size:0.78rem; width:auto;" onclick="leaveOnlineRoom()">🚪 Leave Room</button>
+            </div>
+        </div>
+
+        <!-- VIEW A: LOGIN / SIGNUP (CREATE UNIQUE ID) -->
+        <div id="online-view-profile" class="card-panel online-step-panel hidden-view">
+            <h2 class="royal-title text-center" style="font-size:1.75rem;">Online Trump Arena — Login or Create ID</h2>
+            <p class="text-center" style="color:var(--text-gray); font-size:0.88rem; margin-bottom:20px;">
+                Create a brand-new unique CPL ID with your username, avatar, and sound — or log into an existing CPL ID to restore your career stats!
+            </p>
+
+            <!-- AUTH MODE TABS: CREATE NEW ID vs LOGIN EXISTING ID -->
+            <div class="admin-tabs" style="max-width:540px; margin: 0 auto 20px;">
+                <button type="button" class="tab-btn active" id="auth-tab-signup" onclick="switchOnlineAuthTab('signup')">✨ Create New ID / Edit Profile</button>
+                <button type="button" class="tab-btn" id="auth-tab-login" onclick="switchOnlineAuthTab('login')">🔑 Login with Existing ID</button>
+            </div>
+
+            <!-- SIGNUP / EDIT PROFILE FORM -->
+            <div id="online-signup-box" class="online-profile-form">
+                <div class="profile-uid-display">
+                    <div>
+                        <span>YOUR UNIQUE PLAYER ID</span>
+                        <div style="font-size:0.72rem; color:var(--text-gray); margin-top:2px;">Save this ID to log in from any device</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <strong id="prof-uid-preview">CPL-0000</strong>
+                        <button type="button" class="btn-sm-edit" onclick="regenerateNewPlayerId()" title="Generate a new random ID">🔄 New ID</button>
+                    </div>
+                </div>
+
+                <label class="online-lbl">Player Username *</label>
+                <input type="text" id="prof-username" class="light-input" placeholder="Enter your display name (e.g., Shaurya)" maxlength="22">
+
+                <label class="online-lbl">Choose Avatar / Franchise Badge</label>
+                <div class="avatar-picker-grid" id="prof-avatar-grid">
+                    <button type="button" class="avatar-pick-btn selected" data-avatar="images/pkb.png" onclick="selectProfileAvatar('images/pkb.png', this)"><img src="images/pkb.png" alt="PKB" onerror="this.outerHTML='👑'"></button>
+                    <button type="button" class="avatar-pick-btn" data-avatar="images/h.png" onclick="selectProfileAvatar('images/h.png', this)"><img src="images/h.png" alt="Haryanvi" onerror="this.outerHTML='⚔️'"></button>
+                    <button type="button" class="avatar-pick-btn" data-avatar="images/cg.png" onclick="selectProfileAvatar('images/cg.png', this)"><img src="images/cg.png" alt="CG" onerror="this.outerHTML='🔫'"></button>
+                    <button type="button" class="avatar-pick-btn" data-avatar="images/gb.png" onclick="selectProfileAvatar('images/gb.png', this)"><img src="images/gb.png" alt="GB" onerror="this.outerHTML='🤖'"></button>
+                    <button type="button" class="avatar-pick-btn" data-avatar="👑" onclick="selectProfileAvatar('👑', this)">👑</button>
+                    <button type="button" class="avatar-pick-btn" data-avatar="🦁" onclick="selectProfileAvatar('🦁', this)">🦁</button>
+                    <button type="button" class="avatar-pick-btn" data-avatar="🦅" onclick="selectProfileAvatar('🦅', this)">🦅</button>
+                    <button type="button" class="avatar-pick-btn" data-avatar="🃏" onclick="selectProfileAvatar('🃏', this)">🃏</button>
+                </div>
+                <input type="text" id="prof-avatar" class="light-input" placeholder="Selected avatar path or paste custom emoji / image URL" value="images/pkb.png">
+
+                <label class="online-lbl">Victory &amp; Taunt Sound</label>
+                <div style="display:flex; gap:8px;">
+                    <select id="prof-sound" class="light-input" style="margin-bottom:0; flex:1;">
+                        <option value="royal">Royal Fanfare (Prayagraj)</option>
+                        <option value="sword">Sword Clash / Haryanvi</option>
+                        <option value="gunfire">Gunfire Burst (CG)</option>
+                        <option value="kiss">Smooch / Ghaziabaddy</option>
+                        <option value="drum">War Drum</option>
+                        <option value="roar">Beast Roar</option>
+                        <option value="chime">Magic Chime</option>
+                        <option value="thunder">Thunder Crash</option>
+                    </select>
+                    <button type="button" class="btn-accent" style="width:auto; padding:0 18px;" onclick="previewProfileSound()">🔊 Test</button>
+                </div>
+
+                <label class="online-lbl" style="margin-top:12px;">Custom Audio File (Optional in audio/ folder)</label>
+                <input type="text" id="prof-custom-audio" class="light-input" placeholder="e.g., audio/haryanvi.mp3 or audio/cg.mp3">
+
+                <button type="button" class="btn-primary w-100 mt-10" onclick="saveOnlinePlayerProfile()">✅ Save Player ID &amp; Enter Online Arena</button>
+            </div>
+
+            <!-- LOGIN WITH EXISTING ID FORM -->
+            <div id="online-login-box" class="online-profile-form hidden-view">
+                <div class="format-rule-card" style="margin-top:0; margin-bottom:16px;">
+                    Enter your existing <b>CPL-XXXX</b> Unique ID (or your registered Username) to load your profile and career statistics from Firebase!
+                </div>
+                <label class="online-lbl">Enter Your CPL Unique ID or Username</label>
+                <input type="text" id="login-uid-input" class="light-input" placeholder="e.g., CPL-8492 or Shaurya" style="text-align:center; font-weight:800; font-size:1.1rem; letter-spacing:1.5px;">
+                <button type="button" class="btn-primary w-100 mt-10" onclick="loginWithExistingOnlineId()">🔑 Login &amp; Load My Profile + Stats</button>
+            </div>
+        </div>
+
+        <!-- VIEW B: ONLINE CAREER STATS & GLOBAL PLAYER LEADERBOARD -->
+        <div id="online-view-stats" class="online-step-panel hidden-view">
+            <div class="card-panel">
+                <div class="panel-header-row">
+                    <h2 class="panel-title" style="border:none; margin:0; padding:0;">📊 MY ONLINE TRUMP CAREER STATISTICS</h2>
+                    <button class="btn-accent" style="width:auto; padding:8px 16px; font-size:0.8rem;" onclick="switchOnlineSubTab('play')">🃏 Back to Play Lobby</button>
+                </div>
+
+                <div class="online-stats-grid" id="my-career-stats-cards">
+                    <div class="online-stat-card">
+                        <span class="st-label">Matches Played / Won</span>
+                        <strong class="st-val" id="st-matches-played">0 / 0</strong>
+                        <small id="st-win-pct">Win Rate: 0%</small>
+                    </div>
+                    <div class="online-stat-card">
+                        <span class="st-label">Total Hands Won</span>
+                        <strong class="st-val" id="st-hands-won">0</strong>
+                        <small>Out of 13 per match</small>
+                    </div>
+                    <div class="online-stat-card kot-stat-card">
+                        <span class="st-label">🔥 KOTs Given to Opponents</span>
+                        <strong class="st-val" id="st-kots-given" style="color:#4ade80;">0</strong>
+                        <small id="st-kots-removed">KOTs Removed: 0 | Received: 0</small>
+                    </div>
+                    <div class="online-stat-card trump-stat-card">
+                        <span class="st-label">👑 Chose Trump &amp; Won</span>
+                        <strong class="st-val" id="st-trump-won" style="color:var(--accent-bright);">0 / 0</strong>
+                        <small id="st-trump-win-pct">Trump Call Win Rate: 0%</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-panel">
+                <div class="panel-header-row">
+                    <h2 class="panel-title" style="border:none; margin:0; padding:0;">🏆 ONLINE PLAYERS LEADERBOARD (ALL-TIME)</h2>
+                    <span class="format-badge">FIREBASE LIVE</span>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th class="team-col">Player (ID)</th>
+                                <th>Matches</th>
+                                <th>Wins (Win %)</th>
+                                <th>Hands Won</th>
+                                <th>KOTs Given 🔥</th>
+                                <th>Chose Trump &amp; Won 👑</th>
+                            </tr>
+                        </thead>
+                        <tbody id="online-players-leaderboard-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW C: START PLAY HUB (8-BALL POOL ARENAS, BOT DIFFICULTY, QUICK PLAY & MULTIPLAYER ROOMS) -->
+        <div id="online-view-lobby" class="online-step-panel hidden-view">
+            <!-- 8-BALL POOL STYLE ARENA & BOT DIFFICULTY HUB -->
+            <div class="card-panel">
+                <div class="panel-header-row" style="margin-bottom:8px;">
+                    <div>
+                        <span class="format-badge" style="background:linear-gradient(135deg,#10B981,#059669); color:#000;">🏟️ 8-BALL POOL STYLE ARENAS &amp; PROGRESSION</span>
+                        <h2 class="royal-title" style="font-size:1.45rem; margin-top:6px;">Select Your Arena &amp; Bot Skill Tier</h2>
+                    </div>
+                    <button class="btn-primary qp-btn" onclick="startQuickPlayWithBots()">
+                        🚀 Play Selected Arena (You + 3 Bots)
+                    </button>
+                </div>
+                <p style="color:var(--text-gray); font-size:0.82rem; margin-bottom:10px;">
+                    Choose any Arena table below for Solo Quick Play or Multiplayer Rooms! Higher tiers feature smarter Pro &amp; Legend AI bots that duck under partner's Ace, cut with lowest winning Trump, track void suits, and signal <b>"badhiya hai"</b> (King held) or <b>"aram se chalna ab"</b> (short suit) in chat!
+                </p>
+
+                <!-- 6 SELECTABLE ARENAS GRID -->
+                <div id="online-arena-selector-grid" class="arena-selector-grid"></div>
+
+                <!-- SELECTABLE BOT DIFFICULTY BAR -->
+                <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-light);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <span class="online-lbl" style="margin:0;">🤖 Select AI Bot Difficulty Level (For Quick Play &amp; Empty Room Seats):</span>
+                        <span id="selected-arena-summary-tag" style="font-size:0.75rem; font-weight:800; color:var(--accent-bright);">Active: ☕ Desi Tapri Adda • 🟠 Pro Bots</span>
+                    </div>
+                    <div class="bot-difficulty-bar" id="online-bot-diff-bar">
+                        <button type="button" class="bot-diff-btn" data-diff="noob" onclick="selectBotDifficulty('noob')">
+                            <span class="bd-title">🟢 Level 1: Noob</span>
+                            <span class="bd-sub">Beginner bots • Impulsive high-card plays &amp; no void memory</span>
+                        </button>
+                        <button type="button" class="bot-diff-btn" data-diff="amateur" onclick="selectBotDifficulty('amateur')">
+                            <span class="bd-title">🔵 Level 2: Amateur</span>
+                            <span class="bd-sub">Club bots • Basic suit-following, trump cuts &amp; partner ducking</span>
+                        </button>
+                        <button type="button" class="bot-diff-btn active" data-diff="pro" onclick="selectBotDifficulty('pro')">
+                            <span class="bd-title">🟠 Level 3: Pro</span>
+                            <span class="bd-sub">Saves high cards on Ace, lowest Trump cuts, void &amp; chat hints!</span>
+                        </button>
+                        <button type="button" class="bot-diff-btn" data-diff="legend" onclick="selectBotDifficulty('legend')">
+                            <span class="bd-title">🔴 Level 4: Legend</span>
+                            <span class="bd-sub">Full 52-card memory, King/void feeding, Khol Do &amp; KOT mastery!</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-layout" style="grid-template-columns: 1fr 1fr;">
+                <!-- CREATE ROOM CARD -->
+                <div class="card-panel">
+                    <h2 class="panel-title">➕ CREATE 4-PLAYER MULTIPLAYER ROOM</h2>
+                    <p style="color:var(--text-gray); font-size:0.84rem; margin-bottom:14px;">
+                        Create a live room in your selected Arena and share the 5-character Room Code with friends (or fill remaining seats with AI bots of your chosen difficulty).
+                    </p>
+                    <label class="online-lbl">Room / Tournament Table Name</label>
+                    <input type="text" id="create-room-name" class="light-input" placeholder="e.g., CPL High-Roller Table #1" maxlength="30">
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div>
+                            <label class="online-lbl" style="margin-top:2px;">Multiplayer Arena Theme</label>
+                            <select id="create-room-arena" class="light-input" onchange="selectArenaTheme(this.value)">
+                                <option value="tapri">☕ Desi Tapri Adda</option>
+                                <option value="beach">🏖️ Goa Beach Shack</option>
+                                <option value="mountain">🏔️ Himalayan Mountain Peak</option>
+                                <option value="darbar">🕌 Prayagraj Royal Darbar</option>
+                                <option value="vegas" selected>🎰 Las Vegas VIP Strip</option>
+                                <option value="monte_carlo">👑 Monte Carlo Grand Finale</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="online-lbl" style="margin-top:2px;">Room Bot Difficulty</label>
+                            <select id="create-room-bot-diff" class="light-input" onchange="selectBotDifficulty(this.value)">
+                                <option value="noob">🟢 Level 1: Noob Bots</option>
+                                <option value="amateur">🔵 Level 2: Amateur Bots</option>
+                                <option value="pro" selected>🟠 Level 3: Pro Bots</option>
+                                <option value="legend">🔴 Level 4: Legend Bots</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label class="online-lbl">Team A &amp; Team B Names</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <input type="text" id="create-teamA-name" class="light-input" value="Prayagraj Royals">
+                        <input type="text" id="create-teamB-name" class="light-input" value="Haryanvi Warriors">
+                    </div>
+
+                    <button class="btn-primary w-100 mt-10" onclick="createOnlineTrumpRoom()">🃏 Create Room &amp; Open Table Lobby</button>
+                </div>
+
+                <!-- JOIN ROOM CARD -->
+                <div class="card-panel">
+                    <h2 class="panel-title">🔑 JOIN ROOM BY CODE OR LIVE DIRECTORY</h2>
+                    <label class="online-lbl">Enter 5-Character Room Code</label>
+                    <div style="display:flex; gap:10px; margin-bottom:16px;">
+                        <input type="text" id="join-room-code-input" class="light-input" placeholder="e.g., CPL77" maxlength="8" style="margin-bottom:0; text-transform:uppercase; font-weight:800; letter-spacing:2px; font-size:1.1rem; text-align:center;">
+                        <button class="btn-primary" style="width:auto; padding:0 24px;" onclick="joinOnlineRoomByInput()">🚪 Join Room</button>
+                    </div>
+
+                    <div class="panel-header-row" style="margin-bottom:10px; padding-bottom:6px;">
+                        <span style="font-size:0.82rem; font-weight:700; color:var(--accent);">ACTIVE PUBLIC ROOMS (AUTO-CLEANED)</span>
+                        <button class="btn-sm-edit" style="padding:4px 10px; font-size:0.72rem;" onclick="manualCleanupStaleRooms()">🧹 Clean Old Rooms</button>
+                    </div>
+                    <div id="active-rooms-list" class="active-rooms-list">
+                        <p style="color:var(--text-gray); font-size:0.85rem;">Scanning Firebase for active rooms...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW D: 4-PLAYER TEAM SELECTION & CIRCULAR SEATING LOBBY -->
+        <div id="online-view-room-teams" class="card-panel online-step-panel hidden-view">
+            <div class="room-lobby-header">
+                <div>
+                    <span class="format-badge">4-PLAYER TRUMP ROOM LOBBY</span>
+                    <h2 id="lobby-room-title" class="royal-title" style="font-size:1.6rem; margin-top:6px;">CPL Arena Room</h2>
+                </div>
+                <div class="room-code-pill" onclick="copyRoomCode()" title="Click to Copy Room Code">
+                    <span>ROOM CODE</span>
+                    <strong id="lobby-room-code">CPL00</strong>
+                    <small>📋 Tap to Copy</small>
+                </div>
+            </div>
+
+            <p style="color:var(--text-gray); font-size:0.86rem; margin: 10px 0 18px;">
+                Choose your team seat below! In Trump, <strong>teammates sit directly opposite each other in a circle</strong> (Team A: South &amp; North • Team B: West &amp; East). Once all 4 seats are filled, the <strong>5-second countdown</strong> starts automatically!
+            </p>
+
+            <!-- COUNTDOWN BANNER -->
+            <div id="room-countdown-banner" class="room-countdown-banner hidden-view">
+                ⏳ All 4 players locked into their teams! Match starting in <strong id="room-countdown-sec">5</strong>s...
+            </div>
+
+            <div class="teams-selection-grid">
+                <!-- TEAM A PANEL (SEATS 0 & 2 - OPPOSITE EACH OTHER) -->
+                <div class="team-lobby-box team-a-box">
+                    <div class="team-box-header">
+                        <div>
+                            <span class="team-tag-pill team-a-pill">TEAM A (South &amp; North Opposite Seats)</span>
+                            <h3 id="lobby-teamA-name">Team Alpha</h3>
+                        </div>
+                        <button class="btn-sm-edit" onclick="renameOnlineTeam('A')">✏️ Rename</button>
+                    </div>
+
+                    <div class="team-seats-list">
+                        <div class="lobby-seat-slot" id="lobby-seat-0" onclick="joinTeamSeat(0)"></div>
+                        <div class="lobby-seat-slot" id="lobby-seat-2" onclick="joinTeamSeat(2)"></div>
+                    </div>
+                </div>
+
+                <!-- CIRCULAR SEATING PREVIEW IN MIDDLE -->
+                <div class="circular-seating-preview">
+                    <div class="circle-preview-ring">
+                        <div class="cp-node cp-north" id="cp-seat-2">N (Team A)</div>
+                        <div class="cp-node cp-west" id="cp-seat-1">W (Team B)</div>
+                        <div class="cp-center">♠️♥️<br><small>OPPOSITE<br>PARTNERS</small><br>♣️♦️</div>
+                        <div class="cp-node cp-east" id="cp-seat-3">E (Team B)</div>
+                        <div class="cp-node cp-south" id="cp-seat-0">S (Team A)</div>
+                    </div>
+                </div>
+
+                <!-- TEAM B PANEL (SEATS 1 & 3 - OPPOSITE EACH OTHER) -->
+                <div class="team-lobby-box team-b-box">
+                    <div class="team-box-header">
+                        <div>
+                            <span class="team-tag-pill team-b-pill">TEAM B (West &amp; East Opposite Seats)</span>
+                            <h3 id="lobby-teamB-name">Team Bravo</h3>
+                        </div>
+                        <button class="btn-sm-edit" onclick="renameOnlineTeam('B')">✏️ Rename</button>
+                    </div>
+
+                    <div class="team-seats-list">
+                        <div class="lobby-seat-slot" id="lobby-seat-1" onclick="joinTeamSeat(1)"></div>
+                        <div class="lobby-seat-slot" id="lobby-seat-3" onclick="joinTeamSeat(3)"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOBBY ARENA & BOT DIFFICULTY CONTROLS -->
+            <div class="lan-ready-control-bar" style="margin-top:18px; margin-bottom:6px;">
+                <div class="lan-ready-status-box">
+                    <span class="lan-ready-label">🏟️ ACTIVE ROOM ARENA &amp; BOT INTELLIGENCE</span>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+                        <select id="lobby-arena-select" class="light-input" style="width:auto; margin:0; padding:7px 12px; font-size:0.8rem;" onchange="changeRoomArenaInLobby(this.value)">
+                            <option value="tapri">☕ Desi Tapri Adda</option>
+                            <option value="beach">🏖️ Goa Beach Shack</option>
+                            <option value="mountain">🏔️ Himalayan Mountain Peak</option>
+                            <option value="darbar">🕌 Prayagraj Royal Darbar</option>
+                            <option value="vegas">🎰 Las Vegas VIP Strip</option>
+                            <option value="monte_carlo">👑 Monte Carlo Grand Finale</option>
+                        </select>
+                        <select id="lobby-bot-diff-select" class="light-input" style="width:auto; margin:0; padding:7px 12px; font-size:0.8rem;" onchange="changeRoomBotDifficultyInLobby(this.value)">
+                            <option value="noob">🟢 Level 1: Noob Bots</option>
+                            <option value="amateur">🔵 Level 2: Amateur Bots</option>
+                            <option value="pro">🟠 Level 3: Pro Bots</option>
+                            <option value="legend">🔴 Level 4: Legend Bots</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <button class="btn-accent" style="width:auto; padding:10px 16px;" onclick="fillEmptySeatsWithBots()">🤖 Fill Empty Seats with Bots</button>
+                    <button class="btn-skip" style="width:auto; padding:10px 14px;" onclick="removeBotsFromRoom()">🧹 Remove Bots</button>
+                    <button id="btn-force-start-room" class="btn-primary hidden-view" style="width:auto; padding:10px 22px;" onclick="hostStartCountdownNow()">🚀 Start Match Now</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW E: THE CIRCULAR 4-PLAYER TRUMP TABLE ARENA -->
+        <div id="online-view-arena" class="online-step-panel hidden-view">
+
+            <!-- TOP SCOREBOARD & TRUMP / KOT SHAME STATUS BAR -->
+            <div class="trump-hud-bar card-panel">
+                <!-- TEAM A SCORE & KOT SHAME -->
+                <div class="hud-team-box hud-team-a">
+                    <div class="hud-team-header">
+                        <span class="team-dot dot-a"></span>
+                        <strong id="hud-teamA-name">Team A</strong>
+                        <span id="hud-teamA-shame" class="kot-shame-badge hidden-view">🚨 KOT SHAME ON US</span>
+                    </div>
+                    <div class="hud-score-row">
+                        <div class="hud-metric"><span>Hands</span><strong id="hud-teamA-tricks">0 / 13</strong></div>
+                        <div class="hud-metric"><span>Streak</span><strong id="hud-teamA-streak">0🔥</strong></div>
+                        <div class="hud-metric"><span>Wins</span><strong id="hud-teamA-wins">0</strong></div>
+                        <button class="btn-inspect-hands" onclick="openWonHandsModal('A')">🃏 Won (<span id="btn-count-tricks-A">0</span>)</button>
+                    </div>
+                </div>
+
+                <!-- CENTER TRUMP, ARENA, DEALER & PHASE STATUS -->
+                <div class="hud-center-box">
+                    <div class="hud-room-tag">ROOM <strong id="hud-room-code">CPL00</strong> • GAME #<span id="hud-game-num">1</span></div>
+                    <div class="hud-arena-meta-row">
+                        <span id="hud-arena-badge" class="hud-arena-pill" onclick="cycleTableArenaTheme()" title="Tap to switch Arena table theme">🎰 Las Vegas VIP</span>
+                        <span id="hud-bot-diff-badge" class="hud-bot-pill" onclick="cycleTableBotDifficulty()" title="Tap to switch AI Bot Difficulty level">🟠 Pro Bots</span>
+                    </div>
+                    <div class="hud-trump-display" id="hud-trump-display">
+                        <span class="trump-label">ACTIVE TRUMP</span>
+                        <div id="hud-trump-suit" class="trump-suit-pill">❓ Pending</div>
+                    </div>
+                    <div id="hud-turn-banner" class="hud-turn-banner">Waiting for Deal-Off...</div>
+                </div>
+
+                <!-- TEAM B SCORE & KOT SHAME -->
+                <div class="hud-team-box hud-team-b">
+                    <div class="hud-team-header">
+                        <span class="team-dot dot-b"></span>
+                        <strong id="hud-teamB-name">Team B</strong>
+                        <span id="hud-teamB-shame" class="kot-shame-badge hidden-view">🚨 KOT SHAME ON US</span>
+                    </div>
+                    <div class="hud-score-row">
+                        <div class="hud-metric"><span>Hands</span><strong id="hud-teamB-tricks">0 / 13</strong></div>
+                        <div class="hud-metric"><span>Streak</span><strong id="hud-teamB-streak">0🔥</strong></div>
+                        <div class="hud-metric"><span>Wins</span><strong id="hud-teamB-wins">0</strong></div>
+                        <button class="btn-inspect-hands" onclick="openWonHandsModal('B')">🃏 Won (<span id="btn-count-tricks-B">0</span>)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIN FELT TABLE + SIDEBAR LAYOUT -->
+            <div class="trump-arena-layout">
+
+                <!-- CIRCULAR 4-PLAYER FELT TABLE -->
+                <div class="trump-table-felt arena-vegas" id="trump-table-felt">
+                    <div class="felt-inner-ring"></div>
+                    <div id="felt-center-watermark" class="felt-center-watermark">CARDS PREMIER LEAGUE<br><small>OFFICIAL 4-PLAYER TRUMP TABLE</small></div>
+
+                    <!-- LIVE SHUFFLING & FLYING DEAL ANIMATION LAYER -->
+                    <div id="table-live-anim-layer" class="table-live-anim-layer"></div>
+
+                    <!-- ON-TABLE KHOL DO 4-CARD TRAY (TOP-LEFT OF FELT TABLE) -->
+                    <div id="table-kholdo-tray" class="table-kholdo-tray hidden-view">
+                        <div class="tk-header">
+                            <span>🔓 KHOL DO CARDS</span>
+                            <small id="tk-selector-name">Selector</small>
+                        </div>
+                        <div id="table-kholdo-cards-row" class="tk-cards-row"></div>
+                    </div>
+
+                    <!-- ON-TABLE PHYSICAL WON-HANDS PILES BESIDE TEAMS -->
+                    <div id="table-won-pile-a" class="table-won-pile pile-team-a" onclick="openWonHandsModal('A')" title="Inspect Team A's Won Hands">
+                        <div id="won-pile-stack-a" class="won-pile-stack"></div>
+                        <div class="won-pile-info">
+                            <span class="wp-team" id="wp-label-a">Team A Stack</span>
+                            <span class="wp-count"><span id="wp-count-a">0</span> / 13 Hands</span>
+                        </div>
+                    </div>
+
+                    <div id="table-won-pile-b" class="table-won-pile pile-team-b" onclick="openWonHandsModal('B')" title="Inspect Team B's Won Hands">
+                        <div id="won-pile-stack-b" class="won-pile-stack"></div>
+                        <div class="won-pile-info">
+                            <span class="wp-team" id="wp-label-b">Team B Stack</span>
+                            <span class="wp-count"><span id="wp-count-b">0</span> / 13 Hands</span>
+                        </div>
+                    </div>
+
+                    <!-- TOP SEAT (NORTH = YOUR TEAMMATE SITTING OPPOSITE YOU) -->
+                    <div class="table-seat seat-north" id="table-seat-north">
+                        <div class="seat-avatar-wrap">
+                            <div id="seat-north-avatar" class="seat-avatar">👑</div>
+                            <span id="seat-north-role" class="seat-role-badge hidden-view">DEALER</span>
+                        </div>
+                        <div class="seat-info">
+                            <div class="seat-name-line">
+                                <span id="seat-north-name">Partner</span>
+                                <span class="seat-partner-tag">PARTNER</span>
+                            </div>
+                            <div id="seat-north-cards-count" class="seat-card-backs">13 🂠</div>
+                        </div>
+                        <div id="seat-north-bubble" class="seat-chat-bubble hidden-view"></div>
+                    </div>
+
+                    <!-- LEFT SEAT (WEST = OPPONENT) -->
+                    <div class="table-seat seat-west" id="table-seat-west">
+                        <div class="seat-avatar-wrap">
+                            <div id="seat-west-avatar" class="seat-avatar">⚔️</div>
+                            <span id="seat-west-role" class="seat-role-badge hidden-view">TRUMP</span>
+                        </div>
+                        <div class="seat-info">
+                            <div class="seat-name-line">
+                                <span id="seat-west-name">West Player</span>
+                            </div>
+                            <div id="seat-west-cards-count" class="seat-card-backs">13 🂠</div>
+                        </div>
+                        <div id="seat-west-bubble" class="seat-chat-bubble hidden-view"></div>
+                    </div>
+
+                    <!-- RIGHT SEAT (EAST = OPPONENT) -->
+                    <div class="table-seat seat-east" id="table-seat-east">
+                        <div class="seat-avatar-wrap">
+                            <div id="seat-east-avatar" class="seat-avatar">🔫</div>
+                            <span id="seat-east-role" class="seat-role-badge hidden-view">DEALER</span>
+                        </div>
+                        <div class="seat-info">
+                            <div class="seat-name-line">
+                                <span id="seat-east-name">East Player</span>
+                            </div>
+                            <div id="seat-east-cards-count" class="seat-card-backs">13 🂠</div>
+                        </div>
+                        <div id="seat-east-bubble" class="seat-chat-bubble hidden-view"></div>
+                    </div>
+
+                    <!-- BOTTOM SEAT (SOUTH = YOU / LOCAL PLAYER) -->
+                    <div class="table-seat seat-south" id="table-seat-south">
+                        <div class="seat-avatar-wrap">
+                            <div id="seat-south-avatar" class="seat-avatar">👑</div>
+                            <span id="seat-south-role" class="seat-role-badge hidden-view">YOU</span>
+                        </div>
+                        <div class="seat-info">
+                            <div class="seat-name-line">
+                                <span id="seat-south-name">You</span>
+                                <span class="seat-you-tag">YOU</span>
+                            </div>
+                            <div id="seat-south-cards-count" class="seat-card-backs">13 Cards</div>
+                        </div>
+                        <div id="seat-south-bubble" class="seat-chat-bubble hidden-view"></div>
+                    </div>
+
+                    <!-- CENTER TABLE ACTION ZONE -->
+                    <div class="table-center-stage" id="table-center-stage">
+
+                        <!-- OVERLAY A: AUTOMATIC JACK ('J') DEAL-OFF STAGE -->
+                        <div id="stage-jack-dealoff" class="center-stage-panel hidden-view">
+                            <div class="stage-title">🎴 AUTOMATIC JACK (J) DEAL-OFF</div>
+                            <p class="stage-sub">Dealing cards face-up clockwise until the first <strong>Jack (J)</strong> lands to decide the Dealer...</p>
+                            <div class="jack-deal-slots">
+                                <div class="jack-slot"><span>North</span><div id="jack-card-north" class="mini-playing-card">?</div></div>
+                                <div class="jack-slot"><span>West</span><div id="jack-card-west" class="mini-playing-card">?</div></div>
+                                <div class="jack-slot"><span>East</span><div id="jack-card-east" class="mini-playing-card">?</div></div>
+                                <div class="jack-slot"><span>South</span><div id="jack-card-south" class="mini-playing-card">?</div></div>
+                            </div>
+                            <div id="jack-deal-status" class="stage-highlight">Starting clockwise deal...</div>
+                            <button class="btn-accent w-100 mt-10" style="padding:8px; font-size:0.8rem;" onclick="advanceFromJackDealOff()">⏭️ Continue to Shuffle Stage</button>
+                        </div>
+
+                        <!-- OVERLAY B: REALISTIC STATEFUL SHUFFLING & DEALING STAGE (VISIBLE TO ALL 4 PLAYERS) -->
+                        <div id="stage-dealer-shuffle" class="center-stage-panel hidden-view">
+                            <div class="stage-title" id="shuffle-stage-title">🃏 REALISTIC DECK SHUFFLE &amp; DEAL</div>
+                            <p id="shuffle-dealer-desc" class="stage-sub">The 52 cards are stacked in the exact order they were collected!</p>
+
+                            <!-- LIVE 3D SHUFFLE VISUALIZER SEEN BY ALL 4 PLAYERS -->
+                            <div id="live-shuffle-status-pill" class="live-shuffle-status-pill">
+                                🎴 52-Card Stateful Stack Ready on Table
+                            </div>
+                            <div id="table-shuffle-visualizer" class="table-shuffle-visualizer">
+                                <div class="tsv-card tsv-base"><span>♦</span><small>STACK</small></div>
+                                <div class="tsv-card tsv-left"><span>♠</span><small>CUT A</small></div>
+                                <div class="tsv-card tsv-mid"><span>👑</span><small>CPL</small></div>
+                                <div class="tsv-card tsv-right"><span>♥</span><small>CUT B</small></div>
+                            </div>
+
+                            <div class="deck-physics-bar">
+                                <span>📦 Order: <strong id="deck-clump-readout">Stateful 52-Card Stack</strong></span>
+                                <span>Cuts: <strong id="deck-cut-count">0</strong> | Hindu Box: <strong id="deck-box-count">0</strong> | Riffle: <strong id="deck-riffle-used">0 / 1</strong></span>
+                            </div>
+
+                            <div id="dealer-shuffle-controls" class="dealer-controls-box hidden-view">
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                    <button class="btn-accent shuffle-action-btn" onclick="performOverhandShuffle()">
+                                        🔄 Overhand Cut Shuffle
+                                    </button>
+                                    <button class="btn-accent shuffle-action-btn" onclick="performHinduBoxShuffle()">
+                                        🔀 Hindu 3-Packet Cut
+                                    </button>
+                                </div>
+                                <button id="btn-special-riffle" class="btn-primary shuffle-action-btn" onclick="performSpecialRiffleShuffle()">
+                                    ✨ Special Riffle Interleave Shuffle (26/26 Dovetail • Max 1 Time)
+                                </button>
+                                <button class="btn-primary w-100 mt-10" style="background:linear-gradient(135deg,#10B981,#047857); color:#fff;" onclick="dealerDealFirstFiveCards()">
+                                    🎴 Satisfied! Deal First 5 Cards to Trump Selector
+                                </button>
+                            </div>
+                            <div id="non-dealer-shuffle-wait" class="stage-highlight hidden-view">
+                                Watching Dealer shuffle the 52-card deck live on the table...
+                            </div>
+                        </div>
+
+                        <!-- OVERLAY C: TRUMP SELECTION & "KHOL DO" (NEXT 4 CARDS) STAGE -->
+                        <div id="stage-trump-selection" class="center-stage-panel hidden-view">
+                            <div class="stage-title" id="trump-stage-title">👑 TRUMP SELECTION (5 - 4 - 4 DEAL)</div>
+                            <p id="trump-stage-desc" class="stage-sub">First 5 cards dealt to the Trump Selector. Chat is locked for the selector!</p>
+
+                            <!-- KHOL DO REVEALED 4 CARDS (VISIBLE TO ALL 4 PLAYERS WHEN TRIGGERED) -->
+                            <div id="kholdo-reveal-box" class="kholdo-reveal-box hidden-view">
+                                <div class="kholdo-title">🔓 "KHOL DO!" — NEXT 4 CARDS OPENED TO ALL PLAYERS:</div>
+                                <div id="kholdo-cards-row" class="kholdo-cards-row"></div>
+                                <div id="kholdo-outcome-msg" class="kholdo-msg"></div>
+                            </div>
+
+                            <!-- TRUMP SELECTOR CONTROLS (ONLY VISIBLE TO THE TRUMP SELECTOR) -->
+                            <div id="trump-selector-controls" class="trump-selector-controls hidden-view">
+                                <div class="suit-pick-grid" id="trump-suit-buttons">
+                                    <button class="suit-pick-btn black-suit-btn" data-suit="S" onclick="chooseTrumpSuit('S')">♠<span>Spade (Hukum)</span></button>
+                                    <button class="suit-pick-btn red-suit-btn" data-suit="H" onclick="chooseTrumpSuit('H')">♥<span>Heart (Paan)</span></button>
+                                    <button class="suit-pick-btn black-suit-btn" data-suit="C" onclick="chooseTrumpSuit('C')">♣<span>Club (Chidi)</span></button>
+                                    <button class="suit-pick-btn red-suit-btn" data-suit="D" onclick="chooseTrumpSuit('D')">♦<span>Diamond (Eent)</span></button>
+                                </div>
+                                <button id="btn-khol-do" class="btn-accent w-100 mt-10" onclick="triggerKholDo()">
+                                    🔓 "KHOL DO" — Open My Next 4 Cards Face-Up to All Players!
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- OVERLAY D: ACTIVE 4-CARD TRICK PLAY ZONE -->
+                        <div id="stage-trick-play" class="center-trick-zone hidden-view">
+                            <div class="trick-slot trick-north" id="trick-slot-north"></div>
+                            <div class="trick-slot trick-west" id="trick-slot-west"></div>
+                            <div class="trick-center-info">
+                                <span id="trick-hand-counter">HAND 1 / 13</span>
+                                <span id="trick-lead-suit">Lead: —</span>
+                            </div>
+                            <div class="trick-slot trick-east" id="trick-slot-east"></div>
+                            <div class="trick-slot trick-south" id="trick-slot-south"></div>
+                        </div>
+
+                        <!-- OVERLAY E: GAME OVER / KOT / PLAY AGAIN SUMMARY -->
+                        <div id="stage-game-over" class="center-stage-panel hidden-view">
+                            <div id="gameover-headline" class="stage-title" style="font-size:1.35rem;">🏆 GAME FINISHED!</div>
+                            <p id="gameover-sub" class="stage-sub"></p>
+                            <div id="gameover-rotation-info" class="stage-highlight" style="margin:10px 0;"></div>
+                            <button class="btn-primary w-100 mt-10" onclick="startNextOnlineTrumpGame()">
+                                🔁 Play Again (Keep Same Teams &amp; Collected Deck Order)
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- RIGHT SIDEBAR: PSYCHOLOGICAL TEAM CHAT & EARLY SURRENDER ("PATTE RAKH DETE HAI") -->
+                <div class="trump-chat-sidebar card-panel">
+                    <div class="panel-header-row" style="margin-bottom:10px; padding-bottom:8px;">
+                        <h3 class="panel-title" style="margin:0; border:none; font-size:0.98rem;">🧠 MIND GAMES &amp; CHAT</h3>
+                        <span id="chat-lock-status" class="format-badge">OPEN</span>
+                    </div>
+
+                    <!-- KHOL DO PUBLIC REMINDER IF OPENED THIS GAME -->
+                    <div id="sidebar-kholdo-banner" class="sidebar-kholdo-banner hidden-view">
+                        <span>🔓 Khol Do Cards:</span>
+                        <div id="sidebar-kholdo-cards" class="sidebar-kholdo-cards"></div>
+                    </div>
+
+                    <!-- LIVE TACTICAL SIGNALS & VOID TRACKER -->
+                    <div id="tactical-intel-box" class="tactical-intel-box">
+                        <div class="tactical-intel-title">
+                            <span>🧠 PRO TACTICAL TRACKER</span>
+                            <span id="tactical-intel-mode">ACTIVE</span>
+                        </div>
+                        <div id="tactical-intel-list" class="tactical-intel-list">
+                            <span>• Say <b>"badhiya hai"</b> on Partner's Ace = You hold King!</span>
+                            <span>• Say <b>"aram se chalna ab"</b> = Few cards in suit!</span>
+                        </div>
+                    </div>
+
+                    <!-- CHAT MESSAGES FEED (ALL 4 SEE IT; TEAMMATES HIGHLIGHTED IN TEAM COLOR) -->
+                    <div id="online-chat-feed" class="online-chat-feed"></div>
+
+                    <!-- 14 PRESET PSYCHOLOGICAL CHAT PHRASES -->
+                    <div id="chat-presets-box" class="chat-presets-box">
+                        <div class="chat-presets-label">Tap a preset psychological message:</div>
+                        <div id="chat-preset-buttons" class="chat-preset-grid"></div>
+                    </div>
+
+                    <!-- EARLY SURRENDER ("PATTE RAKH DETE HAI" -> GIVE 7-6 WITH KOT) -->
+                    <div id="surrender-box" class="surrender-box hidden-view">
+                        <button class="btn-danger w-100" style="padding:10px; font-size:0.8rem;" onclick="surrenderOnlineGameWithKot()">
+                            🏳️ Patte Rakh Dete Hai (Concede 7–6 WITH KOT to Opponents)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOCAL PLAYER'S 13-CARD HAND TRAY (BOTTOM) -->
+            <div class="my-hand-panel card-panel">
+                <div class="my-hand-header">
+                    <div>
+                        <span style="color:var(--accent); font-weight:800; font-size:0.95rem;">🃏 YOUR HAND (<span id="my-hand-count">0</span> CARDS)</span>
+                        <small id="my-hand-hint" style="color:var(--text-gray); margin-left:10px; display:inline-block;">Cards are sorted by suit &amp; rank. Tap a playable card to pull up or throw onto the table.</small>
+                    </div>
+                    <div class="hand-header-controls">
+                        <button type="button" id="btn-toggle-fan-grip" class="deck-color-toggle-btn active" onclick="toggleHandFanGrip()" title="Toggle Curved Hand Fan vs Flat Card Grid">
+                            🖐️ Fan Grip: ON
+                        </button>
+                        <button type="button" id="btn-toggle-four-color" class="deck-color-toggle-btn active" onclick="toggleFourColorDeck()" title="Toggle 4-Color Suit Deck (Spades Black, Hearts Red, Diamonds Blue, Clubs Green)">
+                            🌈 4-Color Suit Deck: ON
+                        </button>
+                        <div id="my-seat-team-badge" class="team-tag-pill team-a-pill">Team A</div>
+                    </div>
+                </div>
+
+                <!-- SELECTED CARD PULL-UP CONFIRMATION BAR -->
+                <div id="selected-card-action-bar" class="selected-card-action-bar hidden-view">
+                    <span id="selected-card-label">Selected: <b>A♠</b></span>
+                    <button type="button" class="btn-throw-card" onclick="confirmThrowSelectedCard()">⚡ Throw Card on Table</button>
+                    <button type="button" class="btn-cancel-card" onclick="cancelSelectedCardInHand()">✕ Cancel</button>
+                </div>
+
+                <div id="my-hand-cards" class="my-hand-cards fan-grip-mode"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="secret-footer" id="offline-secret-footer">
+        <span onclick="openAdminModal()">♠ Dealer Lounge</span>
+    </footer>
+
+    <!-- =========================================================================
+         MODALS: WON-HANDS INSPECTOR, ONLINE TRUMP RULES, OFFLINE RULEBOOK & ADMIN
+    ========================================================================== -->
+
+    <!-- WON HANDS INSPECTOR MODAL (VIEW EXACT PLAYED ORDER OF ANY TEAM'S WON TRICKS) -->
+    <div id="won-hands-modal" class="modal-overlay hidden-view">
+        <div class="card-panel modal-content" style="max-width: 680px;">
+            <span class="close-btn" onclick="closeWonHandsModal()">&times;</span>
+            <h2 id="won-hands-modal-title" class="panel-title text-center" style="font-size: 1.35rem;">WON HANDS INSPECTOR</h2>
+            <p class="text-center" style="color:var(--text-gray); font-size:0.84rem; margin-bottom:15px;">
+                Every trick won by this team in the exact chronological order the cards were played:
+            </p>
+            <div class="won-hands-team-tabs">
+                <button class="tab-btn active" id="wh-tab-A" onclick="switchWonHandsTab('A')">Team A Won Hands</button>
+                <button class="tab-btn" id="wh-tab-B" onclick="switchWonHandsTab('B')">Team B Won Hands</button>
+            </div>
+            <div id="won-hands-list" class="won-hands-list"></div>
+            <button class="btn-primary w-100 mt-10" onclick="closeWonHandsModal()">Close Inspector</button>
+        </div>
+    </div>
+
+    <!-- ONLINE TRUMP RULES MODAL -->
+    <div id="online-rules-modal" class="modal-overlay hidden-view">
+        <div class="card-panel modal-content" style="max-width: 680px;">
+            <span class="close-btn" onclick="closeOnlineRulesModal()">&times;</span>
+            <h2 class="panel-title text-center" style="font-size: 1.4rem;">🌐 OFFICIAL ONLINE TRUMP ARENA RULES</h2>
+            <div style="max-height: 440px; overflow-y: auto; padding-right: 10px; line-height: 1.65; color: var(--text-gray); font-size: 0.9rem;">
+                <h3 style="color:var(--accent); margin-top: 8px; font-size:1rem;">1. Circular 4-Player Team Seating</h3>
+                <p>• 4 players form 2 teams of 2. Teammates sit <b>directly opposite each other</b> in a circle (South &amp; North vs West &amp; East).</p>
+
+                <h3 style="color:var(--accent); margin-top: 14px; font-size:1rem;">2. Automatic Jack (J) Deal-Off &amp; Realistic Stateful Shuffling</h3>
+                <p>• Before Game 1, cards flip face-up clockwise around the table until the first <b>Jack (J)</b> lands. That player becomes the <b>Dealer</b>, and the next player clockwise becomes the <b>Trump Selector</b>.</p>
+                <p>• Cards are <b>not</b> randomized with fake RNG between games! Won tricks are collected in the exact order they were played. The Dealer can use <b>Normal Overhand Cuts</b> (unlimited) and <b>Special Riffle Interleave Shuffle</b> (strictly once per deal).</p>
+
+                <h3 style="color:var(--accent); margin-top: 14px; font-size:1rem;">3. 5 - 4 - 4 Dealing &amp; "Khol Do" Trump Selection</h3>
+                <p>• The Dealer deals the first <b>5 cards</b> to the Trump Selector (whose chat is muted while choosing).</p>
+                <p>• If the selector cannot pick from the first 5 cards, they can click <b>"Khol Do"</b> to open their next 4 cards face-up to all 4 players. A strict suit majority (2+, 3, or 4 of a suit with no tie) auto-selects Trump. On a <b>2–2 tie</b>, the selector chooses <b>only between those 2 tied suits</b>; on a <b>1–1–1–1 tie</b>, they may choose any of the 4 suits.</p>
+                <p>• Dealing then completes in <b>5 - 4 - 4</b> batches (13 cards each). The <b>Trump Selector always leads Hand 1</b>.</p>
+
+                <h3 style="color:var(--accent); margin-top: 14px; font-size:1rem;">4. 13 Hands, KOT (7 Continuous Hands) &amp; Early Surrender</h3>
+                <p>• Even after a team reaches 7 hands, play continues until all <b>13 hands</b> are finished.</p>
+                <p>• Winning <b>7 consecutive hands</b> scores a <b>KOT</b> shame mark on the opposing team. If a team with a KOT shame mark against them later scores a KOT, it <b>first cancels/removes their KOT shame mark</b>; scoring another KOT after that puts the shame mark on the opponents.</p>
+                <p>• During chat/play, if a team sees terrible cards and concedes early (<i>"Patte Rakh Dete Hai"</i>), the opposing team wins <b>7–6 WITH a KOT</b>, and unplayed cards are stacked onto the collected deck for the next shuffle.</p>
+            </div>
+            <button class="btn-primary w-100 mt-10" onclick="closeOnlineRulesModal()">Got It, Let's Play</button>
+        </div>
+    </div>
+
+    <!-- PUBLIC RULEBOOK MODAL (OFFLINE CPL) -->
+    <div id="rulebook-modal" class="modal-overlay hidden-view">
+        <div class="card-panel modal-content" style="max-width: 650px;">
+            <span class="close-btn" onclick="closeRulebookModal()">&times;</span>
+            <h2 class="panel-title text-center" style="font-size: 1.4rem;">OFFICIAL CPL RULEBOOK</h2>
+            <div style="max-height: 450px; overflow-y: auto; padding-right: 10px; line-height: 1.7; color: var(--text-gray); font-size: 0.95rem;">
+                <h3 style="color:var(--accent); margin-top: 10px; font-size:1.05rem;">1. Core Match Rules &amp; Scoring</h3>
+                <p>• A standard card match consists of <b>13 hands</b> (auto-calculated: if Team A scores 7, Team B automatically gets 6).</p>
+                <p>• The team winning <b>7 or more hands</b> wins the match and earns <b>+2 Points (PTS)</b>.</p>
+                <p>• <b>KOT (King of Trump)</b> occurs when a team sweeps 7 continuous hands. It grants a massive <b>+1.0 bonus to NHR (Net Hand Rate)</b>.</p>
+
+                <h3 style="color:var(--accent); margin-top: 20px; font-size:1.05rem;">2. True Champion Format (Pure League)</h3>
+                <p>• The ultimate test of consistency. No playoffs. Whoever finishes #1 after all league matches is crowned Champion.</p>
+
+                <h3 style="color:var(--accent); margin-top: 20px; font-size:1.05rem;">3. Top 3 Stepladder (CPL Strict)</h3>
+                <p>• The 4th Place team is eliminated instantly. The 1st Place team advances directly to the Grand Final. Rank #2 and #3 battle in the Eliminator.</p>
+            </div>
+            <button class="btn-primary w-100 mt-10" onclick="closeRulebookModal()">Acknowledge Rules</button>
+        </div>
+    </div>
+
+    <!-- ADMIN MODAL (DEALER TERMINAL) -->
+    <div id="admin-modal" class="modal-overlay hidden-view">
+        <div class="card-panel modal-content" style="max-width: 720px;">
+            <span class="close-btn" onclick="closeAdminModal()">&times;</span>
+            <h2 class="panel-title" style="text-align: center; font-size: 1.4rem;">DEALER TERMINAL</h2>
+
+            <div id="auth-view">
+                <input type="text" id="admin-user" placeholder="Dealer ID" class="light-input">
+                <input type="password" id="admin-pass" placeholder="Secure Pin" class="light-input">
+                <button class="btn-primary w-100 mt-10" onclick="handleLogin()">Unlock Terminal</button>
+            </div>
+
+            <div id="admin-dashboard-view" class="hidden-view">
+                <div class="admin-tabs">
+                    <button class="tab-btn active" data-tab="setup" onclick="switchAdminTab('setup', this)">Config</button>
+                    <button class="tab-btn" data-tab="teams" onclick="switchAdminTab('teams', this)">Teams</button>
+                    <button class="tab-btn" data-tab="audio" onclick="switchAdminTab('audio', this)">Audio</button>
+                    <button class="tab-btn" data-tab="match" onclick="switchAdminTab('match', this)">Scoring</button>
+                    <button class="tab-btn" data-tab="history" onclick="switchAdminTab('history', this)">Data Sync</button>
+                </div>
+
+                <!-- TAB 1: CONFIG -->
+                <div id="tab-setup" class="tab-content">
+                    <label style="font-weight:600; color:var(--text-main); font-size:0.9rem;">Brand Logo (Image URL or Path):</label>
+                    <div style="display:flex; gap: 8px; margin-top: 5px;">
+                        <input type="text" id="cfg-logo" class="light-input" style="margin-bottom:0;" placeholder="e.g., images/main.png">
+                        <button class="btn-accent" style="width: auto; padding: 0 20px;" onclick="saveGlobalConfig()">Save</button>
+                    </div>
+
+                    <label style="font-weight:600; color:var(--text-main); font-size:0.9rem; margin-top: 15px; display:block;">Championship Structure:</label>
+                    <select id="cfg-format" class="light-input mt-10" onchange="updateFormatRulesDisplay()">
+                        <option value="pure_league">True Champion (League Topper Wins)</option>
+                        <option value="cpl_strict">Top 3 Stepladder (Eliminates Last Place)</option>
+                        <option value="cpl_playoffs">CPL Playoff Format (4 Teams - Q1, Elim, Q2, Final)</option>
+                        <option value="league">Standard League + Finals</option>
+                    </select>
+
+                    <div id="h2h-config-group">
+                        <label style="font-weight:600; color:var(--text-main); margin-top: 10px; display:block; font-size:0.9rem;">Matches Per Opponent (H2H):</label>
+                        <select id="cfg-matches" class="light-input mt-10" onchange="updateFormatRulesDisplay()">
+                            <option value="1">1 Match H2H (Single Leg)</option>
+                            <option value="2" selected>2 Matches H2H (Home &amp; Away)</option>
+                            <option value="3">3 Matches H2H (Marathon)</option>
+                        </select>
+                    </div>
+
+                    <div id="format-rules-box" class="format-rule-card"></div>
+                    <button class="btn-primary w-100 mt-10" onclick="initiateNewSeason()">🃏 Deal &amp; Start Tournament</button>
+                    <button class="btn-skip w-100 mt-10" style="color:var(--suit-red); border-color:var(--suit-red);" onclick="endCurrentSeason()">⚠️ Force End Active Tournament</button>
+                </div>
+
+                <!-- TAB 2: TEAMS & TEAM AUDIO -->
+                <div id="tab-teams" class="tab-content hidden-view">
+                    <p style="font-weight:600; color:var(--text-main); font-size: 0.9rem;">Active Franchises, Logos &amp; Custom Team Audio:</p>
+                    <p style="font-size:0.78rem; color:var(--text-gray); margin-bottom:10px;">Set a preset sound OR type a filename from your <code>audio/</code> folder (e.g., <code>audio/pkb.mp3</code>). Click 🔊 to test.</p>
+                    <div id="team-edit-list" style="max-height: 290px; overflow-y: auto; padding-right: 5px;"></div>
+                    <button class="btn-primary w-100 mt-10" onclick="saveAllFranchiseEdits()">💾 Save All Team &amp; Audio Edits</button>
+
+                    <div style="margin-top: 20px; border-top: 1px solid var(--border-light); padding-top: 15px;">
+                        <h3 style="font-size:0.95rem; color:var(--text-main); font-weight:700; margin-bottom:10px;">Add New Franchise</h3>
+                        <div class="new-team-grid">
+                            <input type="text" id="new-team-logo" placeholder="Emoji or images/x.png" class="light-input" style="margin-bottom:0;">
+                            <input type="text" id="new-team-name" placeholder="Franchise Name" class="light-input" style="margin-bottom:0;">
+                            <input type="text" id="new-team-audio" placeholder="Audio (e.g. audio/team.mp3)" class="light-input" style="margin-bottom:0;">
+                        </div>
+                        <button class="btn-accent w-100 mt-10" onclick="addNewTeam()">➕ Add to Roster</button>
+                    </div>
+                </div>
+
+                <!-- TAB 3: TRANSITION, AMBIENCE & NOTIFICATION AUDIO MANAGER -->
+                <div id="tab-audio" class="tab-content hidden-view">
+                    <p style="font-weight:600; color:var(--text-main); font-size: 0.9rem;">Transition, Background &amp; Clash of Clans Notification Audio:</p>
+                    <p style="font-size:0.78rem; color:var(--text-gray); margin-bottom:12px;">Place your MP3/WAV files inside the <code>audio/</code> folder. Native Android background service watches Firebase 24/7 even when the app is closed!</p>
+
+                    <div class="audio-config-list">
+                        <div class="audio-cfg-row">
+                            <label>🔔 Default Notification Sound (Start, Match Score, Next Match, Tie-Breaker)</label>
+                            <div class="audio-input-group">
+                                <input type="text" id="aud-notif-default" class="light-input" placeholder="audio/notif-default.mp3">
+                                <button class="btn-sm-edit" onclick="previewTransitionAudio('notif_default')">🔊 Test</button>
+                            </div>
+                        </div>
+                        <div class="audio-cfg-row">
+                            <label>👑 Winner Notification Sound (Dedicated Champion Alert Sound)</label>
+                            <div class="audio-input-group">
+                                <input type="text" id="aud-notif-winner" class="light-input" placeholder="audio/notif-winner.mp3">
+                                <button class="btn-sm-edit" onclick="previewTransitionAudio('notif_winner')">🔊 Test</button>
+                            </div>
+                        </div>
+                        <div class="audio-cfg-row">
+                            <label>🎲 Background Casino Ambience Loop</label>
+                            <div class="audio-input-group">
+                                <input type="text" id="aud-ambient" class="light-input" placeholder="audio/ambient-casino.mp3">
+                                <button class="btn-sm-edit" onclick="previewTransitionAudio('ambient')">🔊 Test</button>
+                            </div>
+                        </div>
+                        <div class="audio-cfg-row">
+                            <label>🃏 Deck Shuffle &amp; Deal Transition</label>
+                            <div class="audio-input-group">
+                                <input type="text" id="aud-shuffle" class="light-input" placeholder="audio/sfx-shuffle.mp3">
+                                <button class="btn-sm-edit" onclick="previewTransitionAudio('shuffle')">🔊 Test</button>
+                            </div>
+                        </div>
+                        <div class="audio-cfg-row">
+                            <label>⚔️ VS Badge Clash &amp; Score Card Slap</label>
+                            <div class="audio-input-group">
+                                <input type="text" id="aud-vsclash" class="light-input" placeholder="audio/sfx-cardslap.mp3">
+                                <button class="btn-sm-edit" onclick="previewTransitionAudio('cardslap')">🔊 Test</button>
+                            </div>
+                        </div>
+                        <div class="audio-cfg-row">
+                            <label>🚨 KOT (King of Trump) Annihilation Siren</label>
+                            <div class="audio-input-group">
+                                <input type="text" id="aud-kot" class="light-input" placeholder="audio/sfx-kot.mp3">
+                                <button class="btn-sm-edit" onclick="previewTransitionAudio('kot')">🔊 Test</button>
+                            </div>
+                        </div>
+                        <div class="audio-cfg-row">
+                            <label>🏆 Grand Final Champion Coronation</label>
+                            <div class="audio-input-group">
+                                <input type="text" id="aud-champion" class="light-input" placeholder="audio/sfx-champion.mp3">
+                                <button class="btn-sm-edit" onclick="previewTransitionAudio('champion')">🔊 Test</button>
+                            </div>
+                        </div>
+                        <div class="audio-cfg-row">
+                            <label>🔄 3D Archive Card Flip &amp; Tab Transition</label>
+                            <div class="audio-input-group">
+                                <input type="text" id="aud-flip" class="light-input" placeholder="audio/sfx-flip.mp3">
+                                <button class="btn-sm-edit" onclick="previewTransitionAudio('flip')">🔊 Test</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px; margin-top:12px;">
+                        <button class="btn-primary" style="flex:2;" onclick="saveAudioConfig()">💾 Save Audio Paths</button>
+                        <button class="btn-skip" style="flex:1;" onclick="resetDefaultAudioConfig()">↺ Reset Defaults</button>
+                    </div>
+
+                    <div style="margin-top: 16px; border-top: 1px solid var(--border-light); padding-top: 12px;">
+                        <label style="font-weight:700; color:var(--accent); font-size:0.82rem; display:block; margin-bottom:6px;">📣 Send Live Clash-of-Clans Broadcast Alert to All Devices:</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="custom-alert-msg" class="light-input" style="margin-bottom:0;" placeholder="e.g., Cards on the table! Next match starts in 5 mins!">
+                            <button class="btn-accent" style="width:auto; padding:0 16px;" onclick="sendCustomBroadcastAlert()">🔔 Send</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: SCORING (WITH AUTO-CALCULATED 13-HAND SCORE) -->
+                <div id="tab-match" class="tab-content hidden-view">
+                    <h3 id="next-match-title" style="margin-bottom:6px; color:var(--accent); text-align:center;">Matchup</h3>
+                    <p style="text-align:center; font-size:0.78rem; color:var(--text-gray); margin-bottom:14px;">
+                        ✨ Auto-13 Calculator Active: Enter hands for either team (e.g. 7) and the other team's hands (6) auto-fill!
+                    </p>
+                    <div id="scoring-interface">
+                        <button class="btn-skip w-100" style="margin-bottom: 15px; border-color:var(--accent); color:var(--accent);" onclick="triggerMatchIntro()">🎬 Play Match Intro (VS)</button>
+
+                        <div class="scoring-grid">
+                            <div class="score-row">
+                                <span id="lbl-t1" class="team-label">Team A</span>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <input type="number" id="scr-t1" min="0" max="13" class="score-input" placeholder="0" oninput="autoCalcScore(1)">
+                                    <label class="kot-lbl" style="font-weight:600; color:var(--suit-red); cursor:pointer;"><input type="checkbox" id="kot-t1" onchange="handleKotCheckbox(1)"> 🔥 KOT</label>
+                                </div>
+                            </div>
+                            <div class="score-row mt-10">
+                                <span id="lbl-t2" class="team-label">Team B</span>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <input type="number" id="scr-t2" min="0" max="13" class="score-input" placeholder="0" oninput="autoCalcScore(2)">
+                                    <label class="kot-lbl" style="font-weight:600; color:var(--suit-red); cursor:pointer;"><input type="checkbox" id="kot-t2" onchange="handleKotCheckbox(2)"> 🔥 KOT</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn-primary w-100 mt-10" onclick="initiateTauntAndScore()">⚡ Submit Score</button>
+                        <button id="btn-skip-3rd" class="btn-skip w-100 mt-10 hidden-view" onclick="skipThirdPlaceMatch()">⏭️ Skip 3rd Place Match</button>
+                    </div>
+
+                    <div id="edit-scores-module" style="margin-top: 25px; border-top: 1px solid var(--border-light); padding-top: 15px;">
+                        <h3 style="margin-bottom:12px; color:var(--text-main); font-size:0.95rem; font-weight:700;">Edit Completed Matches</h3>
+                        <div id="edit-matches-list" style="max-height: 180px; overflow-y: auto;"></div>
+                        <button class="btn-accent w-100 mt-10" onclick="rebuildPlayoffs()" style="font-size:0.8rem; padding:10px;">🔄 Recalculate Playoff Bracket</button>
+                    </div>
+
+                    <div id="scoring-disabled" class="hidden-view text-center" style="padding: 25px; color: var(--text-gray);">
+                        No active match available. Start a tournament first.
+                    </div>
+                </div>
+
+                <!-- TAB 5: DATA SYNC -->
+                <div id="tab-history" class="tab-content hidden-view">
+                    <p style="font-weight:600; color:var(--text-main); margin-bottom: 5px; font-size:0.9rem;">Cloud Database Sync:</p>
+                    <p style="font-size:0.8rem; color:var(--text-gray); margin-bottom:15px;">Push or repair historical data in Google Firebase.</p>
+                    <button class="btn-primary w-100" style="margin-bottom: 20px;" onclick="renderAllTimeRecords(); showCasinoToast('⚡ All-Time Leaderboard Forced Re-Sync Complete!');">🔄 Force Recalculate All-Time Stats</button>
+                    <div id="admin-history-list" style="max-height: 280px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🎬 PRE-MATCH VS SHOWDOWN OVERLAY -->
+    <div id="vs-overlay" class="hidden-view">
+        <div class="vs-lightning-bg"></div>
+        <div class="vs-container">
+            <div id="vs-t1" class="vs-team">
+                <div class="vs-aura-ring"></div>
+                <div id="vs-logo1" class="vs-logo-holder"></div>
+                <h2 id="vs-name1"></h2>
+            </div>
+            <div class="vs-badge-wrapper">
+                <div id="vs-shockwave" class="vs-shockwave"></div>
+                <div class="vs-badge" id="vs-badge">VS</div>
+            </div>
+            <div id="vs-t2" class="vs-team">
+                <div class="vs-aura-ring"></div>
+                <div id="vs-logo2" class="vs-logo-holder"></div>
+                <h2 id="vs-name2"></h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- 💥 POST-MATCH TAUNT & KOT ANNIHILATION OVERLAY -->
+    <div id="taunt-overlay" class="hidden-view">
+        <div id="taunt-confetti" class="fx-canvas-layer hidden-view"></div>
+        <div class="taunt-container">
+            <h2 id="taunt-message" class="royal-title taunt-headline"></h2>
+            <div class="taunt-animation-wrapper">
+                <div id="taunt-shockwave" class="impact-shockwave"></div>
+                <div id="taunt-loser" class="taunt-logo-slot"></div>
+                <div id="taunt-winner" class="taunt-logo-slot"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🏆 GRAND FINAL CHAMPION CORONATION OVERLAY -->
+    <div id="grand-final-overlay" class="hidden-view">
+        <div id="gf-fireworks" class="fx-canvas-layer"></div>
+        <div class="gf-stage">
+            <div id="gf-trophy" class="gf-trophy">🏆</div>
+            <h1 id="gf-title" class="royal-title gf-headline">WE HAVE A CHAMPION</h1>
+            <div class="gf-avatar-pedestal">
+                <div class="gf-sunburst"></div>
+                <div id="gf-crown" class="gf-crown">👑</div>
+                <div id="gf-winner-logo" class="gf-winner-logo"></div>
+            </div>
+            <h2 id="gf-winner-name" class="gf-winner-name"></h2>
+        </div>
+    </div>
+
+    <!-- 🃏 3D CASINO SHUFFLE & DEAL OVERLAY -->
+    <div id="shuffle-overlay" class="hidden-view">
+        <div class="shuffle-stage">
+            <div class="shuffle-deck-container">
+                <div class="shuffle-card s-left" style="--i:0;"><span>♠</span></div>
+                <div class="shuffle-card s-right" style="--i:1;"><span>♥</span></div>
+                <div class="shuffle-card s-left" style="--i:2;"><span>♣</span></div>
+                <div class="shuffle-card s-right" style="--i:3;"><span>♦</span></div>
+                <div class="shuffle-card s-left" style="--i:4;"><span>♠</span></div>
+                <div class="shuffle-card s-right" style="--i:5;"><span>♥</span></div>
+                <div class="shuffle-card s-left" style="--i:6;"><span>♣</span></div>
+                <div class="shuffle-card s-right" style="--i:7;"><span>♦</span></div>
+                <div class="shuffle-card s-left" style="--i:8;"><span>👑</span></div>
+                <div class="shuffle-card s-right" style="--i:9;"><span>👑</span></div>
+            </div>
+            <div class="shuffle-status-text">SHUFFLING &amp; DEALING FIXTURES...</div>
+        </div>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator && !window.Capacitor) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+        }
+    </script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
